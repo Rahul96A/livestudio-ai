@@ -1,0 +1,89 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: livestudio-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: livestudio
+      POSTGRES_PASSWORD: livestudio
+      POSTGRES_DB: livestudio
+    ports:
+      # Host 5433 → container 5432 (host 5432 is taken by a native Postgres).
+      - "5433:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U livestudio"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: livestudio-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes --maxmemory 512mb --maxmemory-policy allkeys-lru
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  sandbox-runtime:
+    build:
+      context: .
+      dockerfile: services/sandbox-runtime/Dockerfile
+    container_name: livestudio-sandbox-runtime
+    restart: unless-stopped
+    privileged: false
+    environment:
+      PORT: 4001
+      SANDBOX_RUNTIME_TOKEN: ${SANDBOX_RUNTIME_TOKEN:-change-me-strong-random}
+      SANDBOX_IMAGE: ${SANDBOX_IMAGE:-livestudio/sandbox-node:latest}
+      SANDBOX_CPU_LIMIT: ${SANDBOX_CPU_LIMIT:-1.0}
+      SANDBOX_MEMORY_LIMIT_MB: ${SANDBOX_MEMORY_LIMIT_MB:-1024}
+      SANDBOX_IDLE_TIMEOUT_MS: ${SANDBOX_IDLE_TIMEOUT_MS:-600000}
+      REDIS_URL: redis://redis:6379
+      DATABASE_URL: postgresql://livestudio:livestudio@postgres:5432/livestudio?schema=public
+      DIRECT_DATABASE_URL: postgresql://livestudio:livestudio@postgres:5432/livestudio?schema=public
+    ports:
+      - "4001:4001"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - sandbox-projects:/workspaces
+    depends_on:
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+
+  realtime:
+    build:
+      context: .
+      dockerfile: services/realtime/Dockerfile
+    container_name: livestudio-realtime
+    restart: unless-stopped
+    environment:
+      PORT: 3001
+      REDIS_URL: redis://redis:6379
+      INTERNAL_API_SECRET: ${INTERNAL_API_SECRET:-change-me-strong-random}
+      CLERK_SECRET_KEY: ${CLERK_SECRET_KEY}
+      DATABASE_URL: postgresql://livestudio:livestudio@postgres:5432/livestudio?schema=public
+    ports:
+      - "3001:3001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
+  redis-data:
+  sandbox-projects:

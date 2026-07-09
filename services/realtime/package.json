@@ -1,0 +1,25 @@
+{
+  "name": "@livestudio/realtime",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file=.env src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "typecheck": "tsc --noEmit",
+    "clean": "rimraf node_modules dist .turbo"
+  },
+  "dependencies": {
+    "@clerk/backend": "^1.23.7",
+    "@livestudio/db": "workspace:*",
+    "@livestudio/shared": "workspace:*",
+    "ioredis": "^5.4.2",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/ws": "^8.5.13",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3"
+  }
+}

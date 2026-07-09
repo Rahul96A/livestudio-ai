@@ -1,0 +1,64 @@
+# Sandbox runtime runs on dedicated, isolated nodes. It needs access to a
+# container runtime to launch per-project sandboxes. Prefer a rootless /
+# gVisor / sysbox runtime in production for strong isolation.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sandbox-runtime
+  namespace: livestudio
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: sandbox-runtime
+  template:
+    metadata:
+      labels:
+        app: sandbox-runtime
+    spec:
+      nodeSelector:
+        livestudio.ai/role: sandbox
+      tolerations:
+        - key: livestudio.ai/sandbox
+          operator: Exists
+          effect: NoSchedule
+      containers:
+        - name: sandbox-runtime
+          image: ghcr.io/livestudio/sandbox-runtime:latest
+          ports:
+            - containerPort: 4001
+          envFrom:
+            - secretRef:
+                name: livestudio-secrets
+          env:
+            - name: PORT
+              value: "4001"
+            - name: SANDBOX_IMAGE
+              value: ghcr.io/livestudio/sandbox-node:latest
+          volumeMounts:
+            - name: docker-sock
+              mountPath: /var/run/docker.sock
+          resources:
+            requests:
+              cpu: "500m"
+              memory: 512Mi
+            limits:
+              cpu: "2"
+              memory: 2Gi
+      volumes:
+        - name: docker-sock
+          hostPath:
+            path: /var/run/docker.sock
+            type: Socket
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sandbox-runtime
+  namespace: livestudio
+spec:
+  selector:
+    app: sandbox-runtime
+  ports:
+    - port: 4001
+      targetPort: 4001

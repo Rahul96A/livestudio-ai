@@ -1,0 +1,170 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 240 10% 4%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 4%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 4%;
+    --primary: 262 83% 58%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 5% 96%;
+    --secondary-foreground: 240 6% 10%;
+    --muted: 240 5% 96%;
+    --muted-foreground: 240 4% 46%;
+    --accent: 240 5% 94%;
+    --accent-foreground: 240 6% 10%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 6% 90%;
+    --input: 240 6% 90%;
+    --ring: 262 83% 58%;
+    --radius: 0.625rem;
+    --sidebar: 240 5% 98%;
+    --panel: 0 0% 100%;
+    --font-sans: "Inter", "Inter Fallback";
+    --font-mono: "JetBrains Mono", "Menlo", monospace;
+  }
+
+  .dark {
+    --background: 240 10% 4%;
+    --foreground: 0 0% 96%;
+    --card: 240 8% 6%;
+    --card-foreground: 0 0% 96%;
+    --popover: 240 8% 7%;
+    --popover-foreground: 0 0% 96%;
+    --primary: 262 83% 66%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 6% 12%;
+    --secondary-foreground: 0 0% 90%;
+    --muted: 240 6% 12%;
+    --muted-foreground: 240 5% 62%;
+    --accent: 240 6% 14%;
+    --accent-foreground: 0 0% 96%;
+    --destructive: 0 72% 56%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 6% 14%;
+    --input: 240 6% 16%;
+    --ring: 262 83% 66%;
+    --sidebar: 240 8% 5%;
+    --panel: 240 8% 6%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    @apply antialiased;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  ::selection {
+    @apply bg-primary/25;
+  }
+}
+
+@layer components {
+  /* Glassmorphism surfaces used across menus, dialogs, and floating panels */
+  .glass {
+    @apply border border-white/10 bg-white/60 backdrop-blur-xl dark:bg-zinc-900/60;
+  }
+
+  .glass-strong {
+    @apply border border-white/10 bg-white/80 shadow-2xl backdrop-blur-2xl dark:bg-zinc-900/85;
+  }
+
+  .kbd {
+    @apply inline-flex h-5 min-w-5 items-center justify-center rounded border border-border bg-muted px-1 font-mono text-[10px] font-medium text-muted-foreground;
+  }
+}
+
+@layer utilities {
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--muted-foreground) / 0.3) transparent;
+  }
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background: hsl(var(--muted-foreground) / 0.25);
+    border-radius: 4px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--muted-foreground) / 0.45);
+  }
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+/* Markdown / code highlighting inside chat (highlight.js theme, both modes) */
+.prose-chat pre {
+  @apply overflow-x-auto rounded-lg border border-border bg-zinc-50 p-3 text-[13px] leading-relaxed dark:bg-zinc-950;
+}
+.prose-chat code:not(pre code) {
+  @apply rounded bg-muted px-1.5 py-0.5 font-mono text-[0.85em];
+}
+.prose-chat p {
+  @apply my-2 leading-relaxed;
+}
+.prose-chat ul {
+  @apply my-2 list-disc pl-5;
+}
+.prose-chat ol {
+  @apply my-2 list-decimal pl-5;
+}
+.prose-chat h1,
+.prose-chat h2,
+.prose-chat h3 {
+  @apply mb-2 mt-4 font-semibold;
+}
+.prose-chat h1 {
+  @apply text-lg;
+}
+.prose-chat h2 {
+  @apply text-base;
+}
+.prose-chat table {
+  @apply my-3 w-full border-collapse text-sm;
+}
+.prose-chat th,
+.prose-chat td {
+  @apply border border-border px-2 py-1 text-left;
+}
+.prose-chat a {
+  @apply text-primary underline underline-offset-2;
+}
+.prose-chat blockquote {
+  @apply my-2 border-l-2 border-primary/50 pl-3 text-muted-foreground;
+}
+
+.hljs-keyword, .hljs-selector-tag, .hljs-literal, .hljs-section, .hljs-link { color: #c678dd; }
+.hljs-string, .hljs-attr { color: #98c379; }
+.hljs-number, .hljs-regexp { color: #d19a66; }
+.hljs-title, .hljs-name, .hljs-type { color: #61afef; }
+.hljs-comment, .hljs-quote { color: #7f848e; font-style: italic; }
+.hljs-built_in, .hljs-builtin-name { color: #e5c07b; }
+:not(.dark) .hljs-keyword, :not(.dark) .hljs-literal { color: #a626a4; }
+:not(.dark) .hljs-string { color: #50a14f; }
+:not(.dark) .hljs-title, :not(.dark) .hljs-name { color: #4078f2; }
+:not(.dark) .hljs-comment { color: #a0a1a7; }
+
+/* xterm.js container */
+.xterm {
+  padding: 8px;
+  height: 100%;
+}
+.xterm .xterm-viewport {
+  background-color: transparent !important;
+}

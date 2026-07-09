@@ -1,0 +1,29 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "web",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@livestudio/web", "dev"],
+      "port": 3000
+    },
+    {
+      "name": "web-prod",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@livestudio/web", "start"],
+      "port": 3000
+    },
+    {
+      "name": "realtime",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@livestudio/realtime", "dev"],
+      "port": 3001
+    },
+    {
+      "name": "sandbox-runtime",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@livestudio/sandbox-runtime", "dev"],
+      "port": 4001
+    }
+  ]
+}
